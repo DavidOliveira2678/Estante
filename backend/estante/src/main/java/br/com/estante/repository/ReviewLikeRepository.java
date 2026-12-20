@@ -14,4 +14,6 @@ public interface ReviewLikeRepository extends JpaRepository<ReviewLike, Long> {
     long countByReviewId(Long reviewId);
 
     void deleteByReviewId(Long reviewId);
+
+    void deleteByUserId(Long userId);
 }

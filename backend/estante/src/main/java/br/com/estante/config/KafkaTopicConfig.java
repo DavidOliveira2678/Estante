@@ -9,9 +9,15 @@ import org.springframework.kafka.config.TopicBuilder;
 public class KafkaTopicConfig {
 
     public static final String TOPICO_ATIVIDADES = "topico-atividades";
+    public static final String TOPICO_DENUNCIAS = "topico-denuncias";
 
     @Bean
     public NewTopic topicoAtividades() {
         return TopicBuilder.name(TOPICO_ATIVIDADES).partitions(3).replicas(1).build();
+    }
+
+    @Bean
+    public NewTopic topicoDenuncias() {
+        return TopicBuilder.name(TOPICO_DENUNCIAS).partitions(3).replicas(1).build();
     }
 }

@@ -58,28 +58,80 @@ export const useSocialStore = defineStore('socialStore', () => {
   }
 
   const mapAtividade = (a) => ({
-  id: a.id,
-  userName: a.actor.displayName || a.actor.username,
-  userAvatar: a.actor.avatarUrl || '',
-  action: a.type === 'BOOK_FINISHED' ? 'terminou de ler' : 'escreveu uma resenha para',
-  bookTitle: a.book.title,
-  bookCover: a.book.coverUrl,
-  rating: a.rating ? Math.round(a.rating / 2) : 0, // backend 1-10 -> tela 1-5
-  review: a.text || null,
-  date: new Date(a.createdAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
-})
+    id: a.id,
+    type: a.type,
+    actorId: a.actor.id,
+    actorUsername: a.actor.username,
+    bookId: a.book.id,
+    reviewId: a.reviewId ?? null,
+    containsSpoilers: Boolean(a.containsSpoilers),
+    userName: a.actor.displayName || a.actor.username,
+    userAvatar: a.actor.avatarUrl || '',
+    action: a.type === 'BOOK_FINISHED' ? 'terminou de ler' : 'escreveu uma resenha para',
+    bookTitle: a.book.title,
+    bookCover: a.book.coverUrl,
+    rating: a.rating ? Math.round(a.rating / 2) : 0,
+    review: a.text || null,
+    date: new Date(a.createdAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+    editado: Boolean(a.updatedAt)
+  })
 
-const carregarFeed = async () => {
-  try {
-    const { data } = await api.get('/api/feed', { params: { size: 20 } })
-    feed.value = data.content.filter(a => a.book).map(mapAtividade)
-  } catch (error) {
-    console.error('Erro ao carregar o feed:', error)
+  const denunciarUsuario = async (reportedUserId, reason) => {
+    await api.post('/api/reports', {
+      reportedUserId,
+      reason: reason.trim()
+    })
   }
-}
+
+  const carregarFeed = async () => {
+    try {
+      const { data } = await api.get('/api/feed', { params: { size: 20 } })
+      feed.value = data.content.filter(a => a.book).map(mapAtividade)
+    } catch (error) {
+      console.error('Erro ao carregar o feed:', error)
+    }
+  }
+
+  const editarResenha = async (reviewId, { rating, text, containsSpoilers = false }) => {
+    const { data } = await api.put(`/api/reviews/${reviewId}`, {
+      rating: rating * 2,
+      text: (text ?? '').trim(),
+      containsSpoilers
+    })
+    feed.value = feed.value.map(item => {
+      if (item.reviewId !== reviewId) return item
+      const editado = Boolean(
+        data.createdAt &&
+        data.updatedAt &&
+        new Date(data.updatedAt).getTime() - new Date(data.createdAt).getTime() > 1000
+      )
+      return {
+        ...item,
+        rating: Math.round(data.rating / 2),
+        review: data.text || null,
+        containsSpoilers: Boolean(data.containsSpoilers),
+        editado
+      }
+    })
+  }
+
+  const apagarResenha = async (reviewId) => {
+    await api.delete(`/api/reviews/${reviewId}`)
+    feed.value = feed.value.filter(item => item.reviewId !== reviewId)
+  }
 
   return {
-    friends, resultadosBusca, feed,
-    carregarAmigos, buscarUsuarios, estaSeguindo, seguir, deixarDeSeguir, carregarFeed
+    friends,
+    resultadosBusca,
+    feed,
+    carregarAmigos,
+    buscarUsuarios,
+    estaSeguindo,
+    seguir,
+    deixarDeSeguir,
+    carregarFeed,
+    editarResenha,
+    apagarResenha,
+    denunciarUsuario
   }
 })

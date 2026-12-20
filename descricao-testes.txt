@@ -1,0 +1,1 @@
+to-do: Descrever especificações de teste, caso hajam, neste arquivo.

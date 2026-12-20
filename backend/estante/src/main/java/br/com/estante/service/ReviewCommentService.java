@@ -33,6 +33,17 @@ public class ReviewCommentService {
         return ReviewCommentResponseDto.from(commentRepository.save(comment));
     }
 
+    @Transactional
+    public ReviewCommentResponseDto update(Long userId, Long commentId, ReviewCommentRequestDto request) {
+        ReviewComment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Comentário não encontrado"));
+        if (!comment.getUserId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você não pode editar este comentário");
+        }
+        comment.setText(request.text().trim());
+        return ReviewCommentResponseDto.from(commentRepository.saveAndFlush(comment));
+    }
+
     @Transactional(readOnly = true)
     public Page<ReviewCommentResponseDto> list(Long reviewId, Pageable pageable) {
         return commentRepository.findByReviewId(reviewId, pageable).map(ReviewCommentResponseDto::from);

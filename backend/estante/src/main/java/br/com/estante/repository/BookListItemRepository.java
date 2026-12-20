@@ -10,4 +10,5 @@ import java.util.List;
 public interface BookListItemRepository extends JpaRepository<BookListItem, Long> {
     List<BookListItem> findByListIdOrderByPositionAsc(Long listId);
     boolean existsByListIdAndBookId(Long listId, Long bookId);
+    void deleteByListIdIn(List<Long> listIds);
 }
