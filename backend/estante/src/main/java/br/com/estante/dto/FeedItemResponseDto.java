@@ -10,7 +10,10 @@ public record FeedItemResponseDto(
         ActorDto actor,
         BookDto book,
         Integer rating,
-        String text
+        String text,
+        Long reviewId,
+        Boolean containsSpoilers,
+        Instant updatedAt
 ) {
     public record ActorDto(Long id, String username, String displayName, String avatarUrl) {}
 
