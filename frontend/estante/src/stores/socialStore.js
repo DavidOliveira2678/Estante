@@ -61,6 +61,7 @@ export const useSocialStore = defineStore('socialStore', () => {
     id: a.id,
     type: a.type,
     actorId: a.actor.id,
+    actorUsername: a.actor.username,
     bookId: a.book.id,
     reviewId: a.reviewId ?? null,
     containsSpoilers: Boolean(a.containsSpoilers),
@@ -74,6 +75,13 @@ export const useSocialStore = defineStore('socialStore', () => {
     date: new Date(a.createdAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
     editado: Boolean(a.updatedAt)
   })
+
+  const denunciarUsuario = async (reportedUserId, reason) => {
+    await api.post('/api/reports', {
+      reportedUserId,
+      reason: reason.trim()
+    })
+  }
 
   const carregarFeed = async () => {
     try {
@@ -123,6 +131,7 @@ export const useSocialStore = defineStore('socialStore', () => {
     deixarDeSeguir,
     carregarFeed,
     editarResenha,
-    apagarResenha
+    apagarResenha,
+    denunciarUsuario
   }
 })

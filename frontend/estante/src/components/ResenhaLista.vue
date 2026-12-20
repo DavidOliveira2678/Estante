@@ -36,6 +36,15 @@
               Apagar
             </button>
           </div>
+
+          <button
+            v-if="autenticacaoStore.isAuthenticated && !ehAutor(review.userId)"
+            type="button"
+            class="btn-action btn-report"
+            @click="abrirDenuncia(review.userId, review.user)"
+          >
+            Denunciar
+          </button>
         </div>
       </div>
 
@@ -155,6 +164,15 @@
                     Apagar
                   </button>
                 </div>
+
+                <button
+                  v-if="autenticacaoStore.isAuthenticated && !ehAutor(comentario.userId)"
+                  type="button"
+                  class="btn-action btn-report"
+                  @click="abrirDenuncia(comentario.userId, comentario.user)"
+                >
+                  Denunciar
+                </button>
               </div>
             </div>
 
@@ -206,6 +224,12 @@
         </p>
       </div>
     </div>
+
+    <DenunciaModal
+      :aberto="!!usuarioDenuncia"
+      :usuario="usuarioDenuncia"
+      @fechar="usuarioDenuncia = null"
+    />
   </div>
 </template>
 
@@ -214,6 +238,7 @@ import { ref } from 'vue'
 import defaultAvatar from '../assets/user_black.png'
 import { useReviewStore } from '../stores/resenhaStore'
 import { useAutenticacaoStore } from '../stores/autenticacaoStore'
+import DenunciaModal from './DenunciaModal.vue'
 
 defineProps({
   reviews: {
@@ -357,6 +382,12 @@ const removerComentario = async (reviewId, comentario) => {
   } catch (e) {
     alert(e.response?.data?.message || 'Não foi possível apagar o comentário.')
   }
+}
+
+const usuarioDenuncia = ref(null)
+
+const abrirDenuncia = (userId, name) => {
+  usuarioDenuncia.value = { id: userId, name, username: '' }
 }
 </script>
 
@@ -590,5 +621,13 @@ textarea {
 }
 .login-hint a:hover {
   text-decoration: underline;
+}
+.btn-action.btn-report {
+  border-color: #e0a800;
+  color: #e0a800;
+}
+.btn-action.btn-report:hover {
+  background-color: #e0a800;
+  color: #111;
 }
 </style>

@@ -55,6 +55,15 @@
                 Apagar
               </button>
             </div>
+
+            <button
+              v-if="autenticacaoStore.usuario?.id != null && !ehPropriaConta(activity.actorId)"
+              type="button"
+              class="btn-action btn-report"
+              @click="abrirDenuncia({ id: activity.actorId, name: activity.userName, username: activity.actorUsername || '' })"
+            >
+              Denunciar
+            </button>
           </div>
         </div>
 
@@ -134,6 +143,13 @@
           <h4>{{ friend.name }}</h4>
           <span class="stats">@{{ friend.username }}</span>
           <button class="btn-remove" @click="removeFriend(friend.id)">Deixar de seguir</button>
+          <button
+            type="button"
+            class="btn-report-card"
+            @click="abrirDenuncia(friend)"
+          >
+            Denunciar
+          </button>
         </div>
       </div>
     </div>
@@ -152,9 +168,23 @@
           <span class="stats">@{{ user.username }}</span>
           <button v-if="!social.estaSeguindo(user.id)" class="btn-add" @click="addFriend(user)">Seguir</button>
           <button v-else class="btn-remove" @click="removeFriend(user.id)">Deixar de seguir</button>
+          <button
+            v-if="!ehPropriaConta(user.id)"
+            type="button"
+            class="btn-report-card"
+            @click="abrirDenuncia(user)"
+          >
+            Denunciar
+          </button>
         </div>
       </div>
     </div>
+
+    <DenunciaModal
+      :aberto="!!usuarioDenuncia"
+      :usuario="usuarioDenuncia"
+      @fechar="usuarioDenuncia = null"
+    />
 
   </div>
 </template>
@@ -165,6 +195,7 @@ import starIcon from '../assets/starIcon.png'
 import defaultAvatar from '../assets/user_black.png'
 import { useSocialStore } from '../stores/socialStore'
 import { useAutenticacaoStore } from '../stores/autenticacaoStore'
+import DenunciaModal from '../components/DenunciaModal.vue'
 
 const social = useSocialStore()
 const autenticacaoStore = useAutenticacaoStore()
@@ -261,6 +292,17 @@ watch(busca, () => {
   timeout = setTimeout(pesquisar, 500)
 })
 onBeforeUnmount(() => clearTimeout(timeout))
+
+const usuarioDenuncia = ref(null)
+
+const ehPropriaConta = (userId) => {
+  return autenticacaoStore.usuario?.id != null
+    && autenticacaoStore.usuario.id === userId
+}
+
+const abrirDenuncia = (user) => {
+  usuarioDenuncia.value = user
+}
 </script>
 
 <style scoped>
@@ -534,5 +576,29 @@ onBeforeUnmount(() => clearTimeout(timeout))
 }
 .btn-search:hover {
   background-color: var(--brand-hover);
+}
+.btn-action.btn-report {
+  border-color: #e0a800;
+  color: #e0a800;
+}
+.btn-action.btn-report:hover {
+  background-color: #e0a800;
+  color: #111;
+}
+.btn-report-card {
+  margin-top: 6px;
+  padding: 0.45rem 1rem;
+  border: 1px solid #e0a800;
+  background-color: transparent;
+  color: #e0a800;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  width: 100%;
+}
+.btn-report-card:hover {
+  background-color: #e0a800;
+  color: #111;
 }
 </style>

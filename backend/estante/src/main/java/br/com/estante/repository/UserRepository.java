@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import br.com.estante.entity.enums.Role;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -33,5 +34,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Page<User> findByUsernameContainingIgnoreCaseOrDisplayNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
             String username, String displayName, String email, Pageable pageable);
+
+    List<User> findAllByRoleAndEnabledTrue(Role role);
 
 }
