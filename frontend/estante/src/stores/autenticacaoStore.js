@@ -49,12 +49,27 @@ export const useAutenticacaoStore = defineStore('autenticacaoStore', () => {
     })
   }
 
-  const atualizarPerfil = async ({ nome, avatar, bio }) => {
+  const atualizarPerfil = async ({ nome, bio }) => {
     const { data } = await api.put('/api/me', {
-      displayName: nome, avatarUrl: avatar, bio
+      displayName: nome, bio
     })
     usuario.value = mapUsuario(data)
   }
 
-  return { token, usuario, isAuthenticated, isAdmin, login, registrar, carregarUsuario, atualizarPerfil, logout }
+  const uploadAvatar = async (file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    const { data } = await api.post('/api/me/avatar', formData)
+    usuario.value = mapUsuario(data)
+    return data
+  }
+
+  const removerAvatar = async () => {
+    const { data } = await api.delete('/api/me/avatar')
+    usuario.value = mapUsuario(data)
+    return data
+  }
+
+  return { token, usuario, isAuthenticated, isAdmin, login, registrar, 
+    carregarUsuario, atualizarPerfil, uploadAvatar, removerAvatar, logout }
 })

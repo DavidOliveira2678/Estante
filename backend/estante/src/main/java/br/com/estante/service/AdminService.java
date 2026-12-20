@@ -44,6 +44,7 @@ public class AdminService {
     private final BookRatingStatsService statsService;
     private final FeedService feedService;
     private final PasswordEncoder passwordEncoder;
+    private final AvatarStorageService avatarStorageService;
 
     @Transactional(readOnly = true)
     public Page<AdminUserResponseDto> listUsers(String q, Pageable pageable) {
@@ -105,8 +106,11 @@ public class AdminService {
     @Transactional
     public AdminUserResponseDto removeAvatar(Long targetUserId) {
         User target = findUserOrThrow(targetUserId);
+        String oldAvatarUrl = target.getAvatarUrl();
         target.setAvatarUrl(null);
-        return AdminUserResponseDto.from(userRepository.save(target));
+        User saved = userRepository.save(target);
+        avatarStorageService.deleteByUrlAfterCommit(oldAvatarUrl);
+        return AdminUserResponseDto.from(saved);
     }
 
     @Transactional
@@ -147,7 +151,11 @@ public class AdminService {
             bookListRepository.deleteAll(listas);
         }
 
+        String oldAvatarUrl = target.getAvatarUrl();
+
         userRepository.delete(target);
+
+        avatarStorageService.deleteByUrlAfterCommit(oldAvatarUrl);
     }
 
     @Transactional(readOnly = true)
