@@ -5,6 +5,9 @@ import br.com.estante.dto.AuthorResponseDto;
 import br.com.estante.entity.Author;
 import br.com.estante.repository.AuthorRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,7 @@ public class AuthorService {
     private final AuthorRepository authorRepository;
 
     @Transactional
+    @CacheEvict(value = "authors", allEntries = true)
     public AuthorResponseDto create(AuthorRequestDto request) {
         if (request.externalId() != null && authorRepository.findByExternalId(request.externalId()).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Autor com esse externalId já existe");
@@ -32,6 +36,7 @@ public class AuthorService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "authors", key = "(#name == null || #name.isBlank()) ? 'ALL' : #name.trim().toLowerCase()")
     public List<AuthorResponseDto> search(String name) {
         List<Author> authors = (name == null || name.isBlank())
                 ? authorRepository.findAll()
@@ -40,11 +45,18 @@ public class AuthorService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "authorById", key = "#id")
     public AuthorResponseDto findById(Long id) {
         return AuthorResponseDto.from(findOrThrow(id));
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "authors", allEntries = true),
+            @CacheEvict(value = "authorById", key = "#id"),
+            @CacheEvict(value = "bookById", allEntries = true),
+            @CacheEvict(value = "bookSearch", allEntries = true)
+    })
     public AuthorResponseDto update(Long id, AuthorRequestDto request) {
         Author author = findOrThrow(id);
         if (request.externalId() != null) {
@@ -61,6 +73,12 @@ public class AuthorService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "authors", allEntries = true),
+            @CacheEvict(value = "authorById", key = "#id"),
+            @CacheEvict(value = "bookById", allEntries = true),
+            @CacheEvict(value = "bookSearch", allEntries = true)
+    })
     public void delete(Long id) {
         Author author = findOrThrow(id);
         try {

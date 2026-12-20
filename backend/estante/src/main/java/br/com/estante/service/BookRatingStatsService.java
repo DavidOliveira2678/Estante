@@ -4,6 +4,8 @@ import br.com.estante.dto.BookRatingStatsResponseDto;
 import br.com.estante.entity.BookRatingStats;
 import br.com.estante.repository.BookRatingStatsRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
@@ -16,6 +18,7 @@ public class BookRatingStatsService {
     private final BookRatingStatsRepository statsRepository;
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "bookStats", key = "#bookId")
     public BookRatingStatsResponseDto getByBookId(Long bookId) {
         return statsRepository.findById(bookId)
                 .map(BookRatingStatsResponseDto::from)
@@ -23,6 +26,7 @@ public class BookRatingStatsService {
     }
 
     @Transactional
+    @CacheEvict(value = "bookStats", key = "#bookId")
     public void addRating(Long bookId, int rating) {
         BookRatingStats stats = loadOrCreate(bookId);
         stats.setRatingCount(stats.getRatingCount() + 1);
@@ -32,6 +36,7 @@ public class BookRatingStatsService {
     }
 
     @Transactional
+    @CacheEvict(value = "bookStats", key = "#bookId")
     public void changeRating(Long bookId, int oldRating, int newRating) {
         BookRatingStats stats = loadOrCreate(bookId);
         stats.setRatingSum(stats.getRatingSum() - oldRating + newRating);
@@ -40,6 +45,7 @@ public class BookRatingStatsService {
     }
 
     @Transactional
+    @CacheEvict(value = "bookStats", key = "#bookId")
     public void removeRating(Long bookId, int rating) {
         BookRatingStats stats = loadOrCreate(bookId);
         stats.setRatingCount(Math.max(0, stats.getRatingCount() - 1));

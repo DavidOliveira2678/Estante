@@ -5,6 +5,9 @@ import br.com.estante.dto.UserResponseDto;
 import br.com.estante.entity.User;
 import br.com.estante.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -21,11 +24,13 @@ public class UserService {
     private final AvatarStorageService avatarStorageService;
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "userById", key = "#id")
     public UserResponseDto getById(Long id) {
         return UserResponseDto.from(findOrThrow(id));
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "userByUsername", key = "#username.trim().toLowerCase()")
     public UserResponseDto getByUsername(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado"));
@@ -33,6 +38,10 @@ public class UserService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "userById", key = "#userId"),
+            @CacheEvict(value = "userByUsername", key = "#result.username().trim().toLowerCase()")
+    })
     public UserResponseDto updateProfile(Long userId, UpdateProfileRequestDto request) {
         User user = findOrThrow(userId);
         if (request.displayName() != null) user.setDisplayName(request.displayName());
@@ -41,6 +50,10 @@ public class UserService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "userById", key = "#userId"),
+            @CacheEvict(value = "userByUsername", key = "#result.username().trim().toLowerCase()")
+    })
     public UserResponseDto updateAvatar(Long userId, MultipartFile file) {
         User user = findOrThrow(userId);
         String oldAvatarUrl = user.getAvatarUrl();
@@ -60,6 +73,10 @@ public class UserService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "userById", key = "#userId"),
+            @CacheEvict(value = "userByUsername", key = "#result.username().trim().toLowerCase()")
+    })
     public UserResponseDto removeAvatar(Long userId) {
         User user = findOrThrow(userId);
         String oldAvatarUrl = user.getAvatarUrl();

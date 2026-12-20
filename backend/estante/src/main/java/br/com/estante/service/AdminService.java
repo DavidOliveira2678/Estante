@@ -18,6 +18,8 @@ import br.com.estante.repository.ReviewRepository;
 import br.com.estante.repository.UserBookRepository;
 import br.com.estante.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -87,6 +89,10 @@ public class AdminService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "userById", key = "#targetUserId"),
+            @CacheEvict(value = "userByUsername", key = "#result.username().trim().toLowerCase()")
+    })
     public AdminUserResponseDto updateStatus(Long adminId, Long targetUserId, boolean enabled) {
         User target = findUserOrThrow(targetUserId);
 
@@ -104,6 +110,10 @@ public class AdminService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "userById", key = "#targetUserId"),
+            @CacheEvict(value = "userByUsername", key = "#result.username().trim().toLowerCase()")
+    })
     public AdminUserResponseDto removeAvatar(Long targetUserId) {
         User target = findUserOrThrow(targetUserId);
         String oldAvatarUrl = target.getAvatarUrl();
@@ -114,6 +124,10 @@ public class AdminService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "userById", key = "#targetUserId"),
+            @CacheEvict(value = "userByUsername", allEntries = true)
+    })
     public void deleteUser(Long adminId, Long targetUserId) {
         User target = findUserOrThrow(targetUserId);
 
