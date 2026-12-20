@@ -16,4 +16,6 @@ public interface UserBookRepository extends JpaRepository<UserBook, Long> {
     List<UserBook> findByUserIdAndStatus(Long userId, ReadingStatus status);
 
     Optional<UserBook> findByUserIdAndBookId(Long userId, Long bookId);
+
+    void deleteByUserId(Long userId);
 }

@@ -10,4 +10,5 @@ import java.util.List;
 @Repository
 public interface ActivityRepository extends JpaRepository<Activity, Long> {
     List<Activity> findAllByTypeAndTargetId(ActivityType type, Long targetId);
+    List<Activity> findAllByActorId(Long actorId);
 }

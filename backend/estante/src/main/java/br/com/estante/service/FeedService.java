@@ -119,4 +119,18 @@ public class FeedService {
                 updatedAt
         );
     }
+
+    @Transactional
+    public void removerTudoDoUsuario(Long userId) {
+        feedItemRepository.deleteByUserId(userId);
+        List<Activity> atividades = activityRepository.findAllByActorId(userId);
+        if (atividades.isEmpty()) {
+            return;
+        }
+        List<Long> activityIds = atividades.stream()
+                .map(Activity::getId)
+                .toList();
+        feedItemRepository.deleteByActivityIdIn(activityIds);
+        activityRepository.deleteAll(atividades);
+    }
 }

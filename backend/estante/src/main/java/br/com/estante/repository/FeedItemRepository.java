@@ -12,4 +12,5 @@ import java.util.List;
 public interface FeedItemRepository extends JpaRepository<FeedItem, Long> {
     Page<FeedItem> findByUserId(Long userId, Pageable pageable);
     void deleteByActivityIdIn(List<Long> activityIds);
+    void deleteByUserId(Long userId);
 }

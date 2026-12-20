@@ -8,13 +8,16 @@ export const useAutenticacaoStore = defineStore('autenticacaoStore', () => {
   const token = ref(localStorage.getItem(TOKEN_KEY))
   const usuario = ref(null)
   const isAuthenticated = computed(() => !!token.value)
+  const isAdmin = computed(() => usuario.value?.role === 'ADMIN')
 
   const mapUsuario = (u) => ({
     id: u.id,
     username: u.username,
     nome: u.displayName,
     avatar: u.avatarUrl,
-    bio: u.bio
+    bio: u.bio,
+    role: u.role,
+    enabled: u.enabled
   })
 
   const logout = () => {
@@ -53,5 +56,5 @@ export const useAutenticacaoStore = defineStore('autenticacaoStore', () => {
     usuario.value = mapUsuario(data)
   }
 
-  return { token, usuario, isAuthenticated, login, registrar, carregarUsuario, atualizarPerfil, logout }
+  return { token, usuario, isAuthenticated, isAdmin, login, registrar, carregarUsuario, atualizarPerfil, logout }
 })

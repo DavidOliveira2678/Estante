@@ -23,8 +23,13 @@
             <span v-if="review.editado" class="edited-tag">(editado)</span>
           </span>
 
-          <div v-if="ehAutor(review.userId) && editandoResenhaId !== review.id" class="owner-actions">
-            <button type="button" class="btn-action" @click="iniciarEdicaoResenha(review)">
+          <div v-if="podeApagar(review.userId) && editandoResenhaId !== review.id" class="owner-actions">
+            <button
+              v-if="ehAutor(review.userId)"
+              type="button"
+              class="btn-action"
+              @click="iniciarEdicaoResenha(review)"
+            >
               Editar
             </button>
             <button type="button" class="btn-action btn-danger" @click="removerResenha(review)">
@@ -34,7 +39,6 @@
         </div>
       </div>
 
-      <!-- Modo de edição da resenha -->
       <div v-if="editandoResenhaId === review.id" class="edit-box">
         <div class="edit-stars">
           <button
@@ -74,7 +78,6 @@
         </div>
       </div>
 
-      <!-- Modo de visualização da resenha -->
       <template v-else>
         <div class="review-rating">
           <span v-for="star in 5" :key="star" :class="{ filled: star <= review.rating }">
@@ -85,7 +88,6 @@
         <p v-if="review.text" class="review-text">{{ review.text }}</p>
       </template>
 
-      <!-- Seção de comentários da resenha -->
       <div class="comments-footer">
         <button
           type="button"
@@ -134,10 +136,11 @@
                 </span>
 
                 <div
-                  v-if="ehAutor(comentario.userId) && editandoComentarioId !== comentario.id"
+                  v-if="podeApagar(comentario.userId) && editandoComentarioId !== comentario.id"
                   class="owner-actions"
                 >
                   <button
+                    v-if="ehAutor(comentario.userId)"
                     type="button"
                     class="btn-action"
                     @click="iniciarEdicaoComentario(comentario)"
@@ -225,6 +228,8 @@ const autenticacaoStore = useAutenticacaoStore()
 const ehAutor = (userId) => {
   return autenticacaoStore.usuario?.id != null && autenticacaoStore.usuario.id === userId
 }
+
+const podeApagar = (userId) => ehAutor(userId) || autenticacaoStore.isAdmin
 
 const editandoResenhaId = ref(null)
 const salvandoResenhaId = ref(null)

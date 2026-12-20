@@ -40,10 +40,15 @@
             </span>
 
             <div
-              v-if="podeGerirResenha(activity) && editandoReviewId !== activity.reviewId"
+              v-if="podeApagarResenha(activity) && editandoReviewId !== activity.reviewId"
               class="owner-actions"
             >
-              <button type="button" class="btn-action" @click="iniciarEdicao(activity)">
+              <button
+                v-if="ehAutorResenha(activity)"
+                type="button"
+                class="btn-action"
+                @click="iniciarEdicao(activity)"
+              >
                 Editar
               </button>
               <button type="button" class="btn-action btn-danger" @click="removerResenha(activity)">
@@ -174,11 +179,15 @@ const salvandoReviewId = ref(null)
 const hoverRating = ref(0)
 const formEdicao = ref({ rating: 0, text: '' })
 
-const podeGerirResenha = (activity) => {
+const ehAutorResenha = (activity) => {
+  return autenticacaoStore.usuario?.id != null
+    && autenticacaoStore.usuario.id === activity.actorId
+}
+
+const podeApagarResenha = (activity) => {
   return activity.type === 'REVIEW_PUBLISHED'
     && activity.reviewId != null
-    && autenticacaoStore.usuario?.id != null
-    && autenticacaoStore.usuario.id === activity.actorId
+    && (ehAutorResenha(activity) || autenticacaoStore.isAdmin)
 }
 
 const iniciarEdicao = (activity) => {
