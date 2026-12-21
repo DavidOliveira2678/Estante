@@ -13,6 +13,7 @@
       <router-link :to="autenticacaoStore.isAuthenticated ? '/perfil' : '/login'">
         {{ autenticacaoStore.isAuthenticated ? 'Perfil' : 'Entrar' }}
       </router-link>
+      <router-link v-if="autenticacaoStore.isAdmin" to="/admin">Admin</router-link>
     </nav>
     <button class="theme-toggle" @click="toggleTheme" title="Mudar tema">
       <img :src="isDarkMode ? sunIcon : moonIcon" alt="Ícone de Tema" class="theme-icon"/>

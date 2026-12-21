@@ -4,20 +4,20 @@ import br.com.estante.dto.ReviewRequestDto;
 import br.com.estante.dto.ReviewResponseDto;
 import br.com.estante.dto.ReviewUpdateRequestDto;
 import br.com.estante.entity.Review;
+import br.com.estante.entity.enums.ActivityType;
+import br.com.estante.event.AtividadeEvent;
 import br.com.estante.repository.BookRepository;
 import br.com.estante.repository.ReviewCommentRepository;
 import br.com.estante.repository.ReviewLikeRepository;
 import br.com.estante.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import br.com.estante.entity.enums.ActivityType;
-import br.com.estante.event.AtividadeEvent;
-import org.springframework.context.ApplicationEventPublisher;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +28,7 @@ public class ReviewService {
     private final ReviewCommentRepository reviewCommentRepository;
     private final BookRepository bookRepository;
     private final BookRatingStatsService statsService;
+    private final FeedService feedService;
     private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
@@ -76,6 +77,7 @@ public class ReviewService {
         }
         reviewLikeRepository.deleteByReviewId(reviewId);
         reviewCommentRepository.deleteByReviewId(reviewId);
+        feedService.removerAtividades(ActivityType.REVIEW_PUBLISHED, reviewId);
         reviewRepository.delete(review);
         statsService.removeRating(review.getBookId(), review.getRating());
     }

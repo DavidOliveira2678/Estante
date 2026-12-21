@@ -10,6 +10,7 @@ import br.com.estante.security.JwtService;
 import br.com.estante.security.UserDetailsImplementation;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -62,6 +63,8 @@ public class AuthService {
 
             UserDetailsImplementation details = (UserDetailsImplementation) auth.getPrincipal();
             return new AuthResponseDto(jwtService.generateJwt(details.getUser()));
+        } catch (DisabledException e) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conta desativada");
         } catch (AuthenticationException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciais inválidas");
         }
